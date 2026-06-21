@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Porra Mundialista 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0a1628; color: #e8edf5; font-family: 'Inter', sans-serif; min-height: 100vh; }
+  .app-wrapper { max-width: 780px; margin: 0 auto; padding: 0 0 80px; }
+  .app-header { background: linear-gradient(135deg, #0d2137 0%, #1a3a5c 50%, #0d2137 100%); border-bottom: 3px solid #c9a227; padding: 2rem 1.5rem 1.5rem; text-align: center; position: relative; overflow: hidden; }
+  .app-header::before { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c9a227' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+  .header-badge { display: inline-block; background: #c9a227; color: #0a1628; font-family: 'Bebas Neue', sans-serif; font-size: 0.9rem; letter-spacing: 0.2em; padding: 0.25rem 1rem; border-radius: 20px; margin-bottom: 0.75rem; }
+  .header-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.5rem, 8vw, 4rem); letter-spacing: 0.08em; color: #fff; text-shadow: 0 0 40px rgba(201,162,39,0.4); line-height: 1; }
+  .header-sub { font-size: 0.85rem; letter-spacing: 0.25em; color: #c9a227; margin-top: 0.25rem; }
+  .header-updated { font-size: 0.72rem; color: #4a6a8a; margin-top: 0.3rem; margin-bottom: 0.75rem; }
+  .tabs { display: flex; background: #0d2137; border-bottom: 2px solid #1e3a5a; position: sticky; top: 0; z-index: 10; }
+  .tab-btn { flex: 1; padding: 0.9rem 0.5rem; background: transparent; border: none; color: #7a9cc0; font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s; }
+  .tab-btn.active { color: #c9a227; border-bottom-color: #c9a227; }
+  .tab-btn:hover:not(.active) { color: #e8edf5; }
+  .tab-content { padding: 1.25rem 1rem; }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: 0.12em; color: #c9a227; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid #1e3a5a; }
+  .empty-board { text-align: center; padding: 3rem 1rem; color: #4a6a8a; }
+  .empty-icon { font-size: 3rem; margin-bottom: 0.75rem; }
+  .leaderboard { display: flex; flex-direction: column; gap: 0.5rem; }
+  .leader-row { background: #0f1e30; border: 1px solid #1e3a5a; border-radius: 10px; overflow: hidden; transition: border-color 0.2s; }
+  .leader-row.podium { border-color: rgba(201,162,39,0.4); }
+  .leader-row:hover { border-color: #c9a227; }
+  .leader-main { width: 100%; display: flex; align-items: center; gap: 0.75rem; padding: 0.9rem 1rem; background: transparent; border: none; color: #e8edf5; cursor: pointer; text-align: left; font-family: inherit; }
+  .position-badge { font-size: 1.2rem; min-width: 2rem; text-align: center; }
+  .participant-name { font-weight: 700; font-size: 0.95rem; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .team-flags { display: flex; gap: 2px; font-size: 1.2rem; }
+  .total-score { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; color: #c9a227; min-width: 5rem; text-align: right; }
+  .expand-icon { color: #4a6a8a; font-size: 0.75rem; }
+  .leader-detail { padding: 0 1rem 1rem; border-top: 1px solid #1e3a5a; }
+  .scorer-line { padding: 0.6rem 0; font-size: 0.85rem; color: #b8cce0; }
+  .offset-note { font-size: 0.75rem; color: #4a6a8a; margin-left: 0.4rem; }
+  .breakdown-grid { display: flex; flex-direction: column; gap: 0.4rem; }
+  .breakdown-team { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.5rem; background: #132338; border-radius: 6px; font-size: 0.8rem; }
+  .bflag { font-size: 1.1rem; }
+  .bname { font-weight: 600; flex: 1; }
+  .bstats { display: flex; gap: 0.5rem; flex-wrap: wrap; color: #7a9cc0; }
+  .bscore { font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; color: #c9a227; }
+  .rules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0.6rem; }
+  .rule-card { display: flex; align-items: center; gap: 0.6rem; padding: 0.75rem; background: #0f1e30; border: 1px solid #1e3a5a; border-radius: 8px; }
+  .rule-icon { font-size: 1.3rem; }
+  .rule-label { flex: 1; font-size: 0.8rem; color: #b8cce0; }
+  .rule-pts { font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; color: #c9a227; white-space: nowrap; }
+  .group-section { margin-bottom: 0.75rem; }
+  .group-label { font-family: 'Bebas Neue', sans-serif; font-size: 1rem; letter-spacing: 0.15em; color: #c9a227; margin-bottom: 0.35rem; }
+  .group-teams { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .group-team-chip { background: #0f1e30; border: 1px solid #1e3a5a; border-radius: 6px; padding: 0.25rem 0.6rem; font-size: 0.78rem; color: #b8cce0; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: #0a1628; }
+  ::-webkit-scrollbar-thumb { background: #1e3a5a; border-radius: 2px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState } = React;
+
+const WORLD_CUP_TEAMS = [
+  { name: "México", flag: "🇲🇽", group: "A" }, { name: "Sudáfrica", flag: "🇿🇦", group: "A" },
+  { name: "Corea del Sur", flag: "🇰🇷", group: "A" }, { name: "Rep. Checa", flag: "🇨🇿", group: "A" },
+  { name: "Canadá", flag: "🇨🇦", group: "B" }, { name: "Bosnia-Herzegovina", flag: "🇧🇦", group: "B" },
+  { name: "Qatar", flag: "🇶🇦", group: "B" }, { name: "Suiza", flag: "🇨🇭", group: "B" },
+  { name: "Brasil", flag: "🇧🇷", group: "C" }, { name: "Marruecos", flag: "🇲🇦", group: "C" },
+  { name: "Haití", flag: "🇭🇹", group: "C" }, { name: "Escocia", flag: "🏴", group: "C" },
+  { name: "Estados Unidos", flag: "🇺🇸", group: "D" }, { name: "Paraguay", flag: "🇵🇾", group: "D" },
+  { name: "Australia", flag: "🇦🇺", group: "D" }, { name: "Turquía", flag: "🇹🇷", group: "D" },
+  { name: "Alemania", flag: "🇩🇪", group: "E" }, { name: "Curazao", flag: "🇨🇼", group: "E" },
+  { name: "Costa de Marfil", flag: "🇨🇮", group: "E" }, { name: "Ecuador", flag: "🇪🇨", group: "E" },
+  { name: "Países Bajos", flag: "🇳🇱", group: "F" }, { name: "Japón", flag: "🇯🇵", group: "F" },
+  { name: "Suecia", flag: "🇸🇪", group: "F" }, { name: "Túnez", flag: "🇹🇳", group: "F" },
+  { name: "Bélgica", flag: "🇧🇪", group: "G" }, { name: "Egipto", flag: "🇪🇬", group: "G" },
+  { name: "Irán", flag: "🇮🇷", group: "G" }, { name: "Nueva Zelanda", flag: "🇳🇿", group: "G" },
+  { name: "España", flag: "🇪🇸", group: "H" }, { name: "Cabo Verde", flag: "🇨🇻", group: "H" },
+  { name: "Arabia Saudí", flag: "🇸🇦", group: "H" }, { name: "Uruguay", flag: "🇺🇾", group: "H" },
+  { name: "Francia", flag: "🇫🇷", group: "I" }, { name: "Senegal", flag: "🇸🇳", group: "I" },
+  { name: "Irak", flag: "🇮🇶", group: "I" }, { name: "Noruega", flag: "🇳🇴", group: "I" },
+  { name: "Argentina", flag: "🇦🇷", group: "J" }, { name: "Argelia", flag: "🇩🇿", group: "J" },
+  { name: "Austria", flag: "🇦🇹", group: "J" }, { name: "Jordania", flag: "🇯🇴", group: "J" },
+  { name: "Portugal", flag: "🇵🇹", group: "K" }, { name: "RD Congo", flag: "🇨🇩", group: "K" },
+  { name: "Uzbekistán", flag: "🇺🇿", group: "K" }, { name: "Colombia", flag: "🇨🇴", group: "K" },
+  { name: "Inglaterra", flag: "🏴", group: "L" }, { name: "Croacia", flag: "🇭🇷", group: "L" },
+  { name: "Ghana", flag: "🇬🇭", group: "L" }, { name: "Panamá", flag: "🇵🇦", group: "L" },
+].sort((a, b) => a.name.localeCompare(b.name));
+
+const SCORING = { win: 3, draw: 1, loss: 0, groupStage: 5, knockoutRound: 5, champion: 10, thirdPlace: 3, goalScorer: 2 };
+
+const INITIAL_PARTICIPANTS = [
+  { name: "Patxi",  teams: ["España", "Portugal", "Francia", "Japón", "Marruecos"], scorer: "Harry Kane" },
+  { name: "Jamie",  teams: ["Alemania", "Brasil", "Francia", "España", "Argentina"], scorer: "Lionel Messi" },
+  { name: "Pedro",  teams: ["Portugal", "España", "Croacia", "Inglaterra", "Noruega"], scorer: "Lamine Yamal" },
+  { name: "David",  teams: ["España", "Portugal", "Francia", "Inglaterra", "Argentina"], scorer: "Cristiano Ronaldo" },
+  { name: "Berni",  teams: ["España", "Portugal", "Francia", "Inglaterra", "Argentina"], scorer: "Mikel Oyarzabal" },
+  { name: "Joseba", teams: ["Francia", "Portugal", "Argentina", "Brasil", "España"], scorer: "Kylian Mbappé" },
+  { name: "Asier",  teams: ["Argentina", "Portugal", "Francia", "España", "Cabo Verde"], scorer: "Lionel Messi", scorerGoalOffset: -3 },
+];
+
+// Resultados actualizados al 21 junio 2026, ~17:30 CET (incluye Jornada 1 completa + Jornada 2 hasta hoy)
+const EMBEDDED_RESULTS = {
+  teams: {
+    // GRUPO A - J1 y J2 completas
+    "México":{wins:2,draws:0,losses:0,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Corea del Sur":{wins:1,draws:0,losses:1,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Rep. Checa":{wins:0,draws:1,losses:1,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Sudáfrica":{wins:0,draws:1,losses:1,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    // GRUPO B - J1 y J2 completas
+    "Canadá":{wins:1,draws:1,losses:0,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Bosnia-Herzegovina":{wins:0,draws:1,losses:1,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Qatar":{wins:0,draws:1,losses:1,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Suiza":{wins:1,draws:1,losses:0,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    // GRUPO C - J1 y J2 completas
+    "Escocia":{wins:1,draws:0,losses:1,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Marruecos":{wins:1,draws:1,losses:0,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Brasil":{wins:1,draws:1,losses:0,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Haití":{wins:0,draws:0,losses:2,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    // GRUPO D - J1 y J2 completas
+    "Estados Unidos":{wins:2,draws:0,losses:0,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Australia":{wins:1,draws:0,losses:1,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Turquía":{wins:0,draws:0,losses:2,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Paraguay":{wins:1,draws:0,losses:1,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    // GRUPO E - J1 y J2 completas
+    "Alemania":{wins:2,draws:0,losses:0,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Costa de Marfil":{wins:1,draws:0,losses:1,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Ecuador":{wins:0,draws:1,losses:1,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Curazao":{wins:0,draws:1,losses:1,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    // GRUPO F - J1 y J2 completas
+    "Suecia":{wins:1,draws:0,losses:1,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Japón":{wins:1,draws:1,losses:0,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Países Bajos":{wins:1,draws:1,losses:0,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Túnez":{wins:0,draws:0,losses:2,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    // GRUPO G - J1 completa, J2 hoy 21 jun (Bélgica-Irán en juego, NZ-Egipto mañana)
+    "Bélgica":{wins:0,draws:1,losses:0,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Egipto":{wins:0,draws:1,losses:0,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Irán":{wins:0,draws:0,losses:0,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Nueva Zelanda":{wins:0,draws:0,losses:0,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    // GRUPO H - J1 y J2 completas (España 4-0 Arabia Saudí hoy 21 jun)
+    "España":{wins:1,draws:1,losses:0,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Cabo Verde":{wins:0,draws:1,losses:0,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Arabia Saudí":{wins:0,draws:1,losses:1,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Uruguay":{wins:0,draws:1,losses:0,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    // GRUPO I - solo J1 (J2 es mañana 22 jun: Francia-Irak, Noruega-Senegal 23)
+    "Francia":{wins:1,draws:0,losses:0,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Senegal":{wins:0,draws:0,losses:1,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Irak":{wins:0,draws:0,losses:1,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Noruega":{wins:1,draws:0,losses:0,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    // GRUPO J - solo J1 (J2 es mañana 22 jun: Argentina-Austria)
+    "Argentina":{wins:1,draws:0,losses:0,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Argelia":{wins:0,draws:0,losses:1,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Austria":{wins:1,draws:0,losses:0,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Jordania":{wins:0,draws:0,losses:1,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    // GRUPO K - solo J1 (J2 es 23 jun: Colombia-RDCongo, Portugal-Uzbekistán)
+    "Portugal":{wins:0,draws:1,losses:0,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "RD Congo":{wins:0,draws:1,losses:0,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Uzbekistán":{wins:0,draws:0,losses:1,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Colombia":{wins:1,draws:0,losses:0,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    // GRUPO L - solo J1 (J2 es 23-24 jun: Inglaterra-Ghana, Panamá-Croacia)
+    "Inglaterra":{wins:1,draws:0,losses:0,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Croacia":{wins:0,draws:0,losses:1,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Ghana":{wins:1,draws:0,losses:0,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false},
+    "Panamá":{wins:0,draws:0,losses:1,groupPassed:false,knockoutWins:0,isChampion:false,isThird:false}
+  },
+  topScorers: {
+    "Lionel Messi":3,
+    "Mikel Oyarzabal":2,"Harry Kane":2,"Kylian Mbappé":2,"Erling Haaland":2,"Kai Havertz":2,
+    "Yasin Ayari":2,"Folarin Balogun":2,"Alexander Isak":2,"Deniz Undav":2,"Brian Brobbey":2,"Cody Gakpo":2,"Matheus Cunha":2,
+    "Lamine Yamal":1,"Jonathan David":1,"Luis Romo":1,"Matías Galarza":1,
+    "Jude Bellingham":1,"Marcus Rashford":1,"Martin Baturina":1,"Petar Musa":1,
+    "Joao Neves":1,"Yoan Wissa":1,"Daniel Muñoz":1,"Luis Díaz":1,
+    "Jaminton Campaz":1,"Abbosbek Fayzullaev":1,"Romano Schmid":1,"Marko Arnautovic":1,
+    "Ali Olwan":1,"Caleb Yirenkyi":1,"Bradley Barcola":1,"Ibrahim Mbaye":1,
+    "Aymen Hussein":1,"Leo Østigård":1,"Jamal Musiala":1,"Niclas Füllkrug":1,
+    "Leroy Sané":1,"Florian Wirtz":1,"Felix Nmecha":1,
+    "Viktor Gyökeres":1,"Dejan Kulusevski":1,"Emil Forsberg":1,"Mattias Svanberg":1,"Anthony Elanga":1,
+    "Virgil Van Dijk":1,"Crysencio Summerville":1,"Daichi Kamada":1,"Keito Nakamura":1,
+    "Giovanni Reyna":1,"Raúl Jiménez":1,"Julián Quiñones":1,"Vinicius Jr.":1,
+    "John McGinn":1,"Cyle Larin":1,"Jovo Lukic":1,"Oh Hyeon-gyu":1,
+    "Hwang In-beom":1,"Ladislav Krejci":1,"Connor Metcalfe":1,"Nestory Irankunda":1,
+    "Sébastien Haller":1,"Amad Diallo":1,"Breel Embolo":1,"Emam Ashour":1,
+    "Maximiliano Araujo":1,"Abdulelah Al-Amri":1,"Ramin Rezaian":1,"Omar Rekik":1,
+    "Franck Kessié":1,"Nathan Saliba":1,"Johan Manzambi":2,"Ruben Vargas":1,"Granit Xhaka":1
+  },
+  lastUpdated: "2026-06-21T17:30:00.000Z",
+  summary: "Jornada 1 completa y Jornada 2 en curso. España 4-0 Arabia Saudí (Yamal + Oyarzabal x2), México lidera grupo A, Alemania y EEUU ya clasificados, Países Bajos 5-1 Suecia, Brasil 3-0 Haití, Canadá 6-0 Qatar, Suiza 4-1 Bosnia. Messi sigue líder goleador con 3 tantos."
+};
+
+function calculateScore(participant, results) {
+  if (!results) return { total: 0, breakdown: [], scorerPoints: 0, scorerGoals: 0 };
+  let total = 0;
+  const breakdown = [];
+  participant.teams.forEach(function(teamName) {
+    const team = results.teams[teamName];
+    if (!team) return;
+    const matchPoints = team.wins * SCORING.win + team.draws * SCORING.draw;
+    const groupPoints = team.groupPassed ? SCORING.groupStage : 0;
+    const knockoutPoints = (team.knockoutWins || 0) * SCORING.knockoutRound;
+    const champPoints = team.isChampion ? SCORING.champion : 0;
+    const thirdPoints = team.isThird ? SCORING.thirdPlace : 0;
+    const teamTotal = matchPoints + groupPoints + knockoutPoints + champPoints + thirdPoints;
+    total += teamTotal;
+    const flagMatch = WORLD_CUP_TEAMS.find(function(t){ return t.name === teamName; });
+    breakdown.push({ team: teamName, flag: flagMatch ? flagMatch.flag : "🏳️", matchPoints: matchPoints, groupPoints: groupPoints, knockoutPoints: knockoutPoints, champPoints: champPoints, thirdPoints: thirdPoints, total: teamTotal });
+  });
+  let scorerGoals = (results.topScorers && results.topScorers[participant.scorer]) || 0;
+  const offset = participant.scorerGoalOffset || 0;
+  scorerGoals = Math.max(0, scorerGoals + offset);
+  const scorerPoints = scorerGoals * SCORING.goalScorer;
+  total += scorerPoints;
+  return { total: total, breakdown: breakdown, scorerPoints: scorerPoints, scorerGoals: scorerGoals };
+}
+
+function Header(props) {
+  return (
+    <header className="app-header">
+      <div className="header-badge">⚽ MUNDIAL 2026</div>
+      <h1 className="header-title">PORRA MUNDIALISTA</h1>
+      <p className="header-sub">USA · CANADA · MEXICO</p>
+      {props.lastUpdated && <p className="header-updated">Actualizado: {new Date(props.lastUpdated).toLocaleString("es-ES")}</p>}
+    </header>
+  );
+}
+
+function Leaderboard(props) {
+  const ranked = props.participants
+    .map(function(p){ return Object.assign({}, p, { score: calculateScore(p, props.results) }); })
+    .sort(function(a, b){ return b.score.total - a.score.total; });
+
+  if (ranked.length === 0) return (
+    <div className="empty-board"><div className="empty-icon">🏆</div><p>Cargando participantes...</p></div>
+  );
+
+  return (
+    <div className="leaderboard">
+      <h2 className="section-title">CLASIFICACIÓN</h2>
+      {ranked.map(function(p, i){ return <LeaderRow key={p.name} participant={p} position={i + 1} />; })}
+    </div>
+  );
+}
+
+function LeaderRow(props) {
+  const participant = props.participant;
+  const position = props.position;
+  const [expanded, setExpanded] = useState(false);
+  const total = participant.score.total;
+  const breakdown = participant.score.breakdown;
+  const scorerPoints = participant.score.scorerPoints;
+  const scorerGoals = participant.score.scorerGoals;
+  const medals = ["🥇", "🥈", "🥉"];
+  return (
+    <div className={"leader-row " + (position <= 3 ? "podium" : "")}>
+      <button className="leader-main" onClick={function(){ setExpanded(function(e){ return !e; }); }}>
+        <span className="position-badge">{position <= 3 ? medals[position - 1] : ("#" + position)}</span>
+        <span className="participant-name">{participant.name}</span>
+        <div className="team-flags">{participant.teams.map(function(t){
+          const m = WORLD_CUP_TEAMS.find(function(x){ return x.name === t; });
+          return <span key={t} title={t}>{m ? m.flag : "🏳️"}</span>;
+        })}</div>
+        <span className="total-score">{total} pts</span>
+        <span className="expand-icon">{expanded ? "▲" : "▼"}</span>
+      </button>
+      {expanded && (
+        <div className="leader-detail">
+          <p className="scorer-line">
+            ⚽ Goleador: <strong>{participant.scorer || "-"}</strong> - {scorerGoals} goles = {scorerPoints} pts
+            {participant.scorerGoalOffset ? <span className="offset-note"> (excluidos {Math.abs(participant.scorerGoalOffset)} goles previos)</span> : null}
+          </p>
+          <div className="breakdown-grid">
+            {breakdown.map(function(b){ return (
+              <div key={b.team} className="breakdown-team">
+                <span className="bflag">{b.flag}</span>
+                <span className="bname">{b.team}</span>
+                <div className="bstats">
+                  {b.matchPoints > 0 && <span>partidos +{b.matchPoints}</span>}
+                  {b.groupPoints > 0 && <span>grupos +{b.groupPoints}</span>}
+                  {b.knockoutPoints > 0 && <span>eliminatorias +{b.knockoutPoints}</span>}
+                  {b.champPoints > 0 && <span>🏆 campeón +{b.champPoints}</span>}
+                  {b.thirdPoints > 0 && <span>🥉 3º +{b.thirdPoints}</span>}
+                  {b.total === 0 && <span style={{color:"#4a6a8a"}}>sin puntos aún</span>}
+                </div>
+                <span className="bscore">{b.total} pts</span>
+              </div>
+            ); })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ScoringGuide() {
+  const rules = [
+    { icon: "✅", label: "Partido ganado", pts: "+3 pts" }, { icon: "🤝", label: "Partido empatado", pts: "+1 pt" },
+    { icon: "❌", label: "Partido perdido", pts: "+0 pts" }, { icon: "🔛", label: "Pasa fase de grupos", pts: "+5 pts" },
+    { icon: "⚔️", label: "Supera eliminatoria", pts: "+5 pts" }, { icon: "🏆", label: "Campeón del mundial", pts: "+10 pts" },
+    { icon: "🥉", label: "Tercer clasificado", pts: "+3 pts" }, { icon: "⚽", label: "Goles del goleador", pts: "+2 pts/gol" }
+  ];
+  const groups = ["A","B","C","D","E","F","G","H","I","J","K","L"];
+  return (
+    <div className="scoring-guide">
+      <h2 className="section-title">SISTEMA DE PUNTUACIÓN</h2>
+      <div className="rules-grid">
+        {rules.map(function(r){ return (
+          <div key={r.label} className="rule-card">
+            <span className="rule-icon">{r.icon}</span>
+            <span className="rule-label">{r.label}</span>
+            <span className="rule-pts">{r.pts}</span>
+          </div>
+        ); })}
+      </div>
+      <h2 className="section-title" style={{marginTop:"1.5rem"}}>LOS 48 EQUIPOS</h2>
+      {groups.map(function(g){ return (
+        <div key={g} className="group-section">
+          <div className="group-label">GRUPO {g}</div>
+          <div className="group-teams">
+            {WORLD_CUP_TEAMS.filter(function(t){ return t.group === g; }).map(function(t){ return (
+              <span key={t.name} className="group-team-chip">{t.flag} {t.name}</span>
+            ); })}
+          </div>
+        </div>
+      ); })}
+    </div>
+  );
+}
+
+function App() {
+  const [participants] = useState(INITIAL_PARTICIPANTS);
+  const [results] = useState(EMBEDDED_RESULTS);
+  const [lastUpdated] = useState(EMBEDDED_RESULTS.lastUpdated);
+  const [activeTab, setActiveTab] = useState("ranking");
+
+  const tabs = [
+    { id: "ranking", label: "🏆 Ranking" },
+    { id: "rules", label: "📋 Info" }
+  ];
+
+  return (
+    <div className="app-wrapper">
+      <Header lastUpdated={lastUpdated} />
+      <div className="tabs">
+        {tabs.map(function(t){ return (
+          <button key={t.id} className={"tab-btn " + (activeTab === t.id ? "active" : "")} onClick={function(){ setActiveTab(t.id); }}>
+            {t.label}
+          </button>
+        ); })}
+      </div>
+      <div className="tab-content">
+        {activeTab === "ranking" && <Leaderboard participants={participants} results={results} />}
+        {activeTab === "rules" && <ScoringGuide />}
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App />);
+</script>
+</body>
+</html>
